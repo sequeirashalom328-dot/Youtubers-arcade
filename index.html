@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>YOUTUBERS ARCADE - Produced by Shalom</title>
+<meta name="author" content="Shalom">
+<meta name="description" content="Youtubers Arcade - 90s 16-Bit Sunset Street Fighting Game Produced by Shalom">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#ff5400">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Bangers&display=swap">
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #090214;
+    touch-action: none;
+    overscroll-behavior: none;
+    font-family: 'Press Start 2P', monospace;
+  }
+  #st {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 800px;
+    height: 400px;
+    transform-origin: 0 0;
+    background: #140726;
+    overflow: hidden;
+    color: #fff;
+    box-shadow: 0 0 48px rgba(255, 84, 0, 0.5);
+  }
+  canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 800px;
+    height: 400px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* 90s Arcade Cabinet Touch Buttons */
+  .b {
+    position: absolute;
+    top: 325px;
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    border: 3px solid #ffd166;
+    border-bottom-width: 6px;
+    background: rgba(18, 5, 34, 0.82);
+    color: #fff;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    line-height: 1.25;
+    text-shadow: 2px 2px 0 #000;
+    box-shadow: 0 4px 0 #000, inset 0 2px 0 rgba(255, 255, 255, 0.25);
+    touch-action: none;
+    padding: 0;
+    cursor: pointer;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .b small {
+    font-size: 6px;
+    color: #ffd166;
+  }
+  .b.on, .b:active {
+    transform: translateY(3px);
+    border-bottom-width: 3px;
+    background: #ff4d4d;
+    border-color: #fff;
+  }
+  .b.super-btn {
+    border-color: #00f5d4;
+    background: rgba(0, 48, 73, 0.88);
+  }
+  .b.super-btn.ready {
+    background: linear-gradient(180deg, #ff9f1c, #e71d36);
+    border-color: #fff;
+    animation: pulseSuper 0.55s infinite alternate;
+  }
+  @keyframes pulseSuper {
+    from { box-shadow: 0 0 8px #ffd166, 0 4px 0 #000; }
+    to { box-shadow: 0 0 20px #ff5400, 0 4px 0 #000; }
+  }
+
+  #sndBtn {
+    position: absolute;
+    top: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 7;
+    background: rgba(15, 5, 30, 0.85);
+    border: 2px solid #ffd166;
+    color: #ffd166;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  /* CRT Scanline Effect */
+  #st::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.14) 0px,
+      rgba(0, 0, 0, 0.14) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  /* Arcade Menu Overlay */
+  #ov {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(16, 4, 34, 0.94) 0%, rgba(48, 10, 44, 0.95) 58%, rgba(98, 24, 34, 0.96) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    padding: 10px 16px;
+    z-index: 12;
+  }
+  #ov:empty {
+    display: none;
+  }
+  .title-logo {
+    font-family: 'Bangers', Impact, sans-serif;
+    font-size: 48px;
+    letter-spacing: 3px;
+    margin: 0;
+    line-height: 0.95;
+    background: linear-gradient(180deg, #fff3b0 0%, #ffd166 38%, #ff5400 78%, #d00000 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(3px 3px 0px #120422) drop-shadow(0 0 14px rgba(255, 84, 0, 0.75));
+  }
+  .producer-badge {
+    background: #120422;
+    border: 2px solid #ffd166;
+    color: #ffd166;
+    font-size: 9px;
+    padding: 5px 14px;
+    letter-spacing: 1.5px;
+    box-shadow: 3px 3px 0 #ff5400;
+  }
+  .sub-hint {
+    font-size: 7px;
+    color: #ffccd5;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* Select Cards */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    width: 758px;
+    margin-top: 2px;
+  }
+  .card {
+    font-family: 'Press Start 2P', monospace;
+    color: #fff;
+    background: linear-gradient(180deg, rgba(36, 14, 68, 0.96), rgba(16, 5, 34, 0.98));
+    border: 3px solid #7b2cbf;
+    border-radius: 6px;
+    padding: 8px 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 4px 0 #090212;
+    transition: transform 0.1s, border-color 0.1s;
+  }
+  .card:hover, .card:focus-visible {
+    transform: translateY(-3px);
+    border-color: #ffd166;
+    background: linear-gradient(180deg, rgba(78, 22, 98, 0.98), rgba(32, 8, 52, 0.98));
+    outline: none;
+  }
+  .card canvas.portrait {
+    position: static;
+    width: 60px;
+    height: 60px;
+    border: 2px solid #ffd166;
+    background: #1f0b3a;
+    border-radius: 4px;
+  }
+  .card b {
+    font-size: 8.5px;
+    color: #ffd166;
+    text-shadow: 2px 2px 0 #000;
+    line-height: 1.3;
+  }
+  .card span {
+    font-size: 6.5px;
+    color: #90e0ef;
+    line-height: 1.3;
+  }
+  .stat-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 6px;
+    color: #ddd;
+    gap: 4px;
+  }
+  .stat-bar {
+    flex: 1;
+    height: 5px;
+    background: #0b0318;
+    border: 1px solid #555;
+  }
+  .stat-fill {
+    height: 100%;
+    background: #ff9f1c;
+  }
+
+  /* Boss Ladder Strip */
+  .ladder {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(10, 3, 22, 0.88);
+    border: 2px solid #ff5400;
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-size: 7px;
+    color: #ffd166;
+  }
+  .ladder span.boss-tag {
+    color: #fff;
+    background: #9d0208;
+    padding: 3px 6px;
+    border: 1px solid #ffd166;
+  }
+  .ladder span.final-tag {
+    background: #d00000;
+    color: #fff3b0;
+    border-color: #fff;
+  }
+
+  .go {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    border: 3px solid #fff;
+    border-bottom-width: 5px;
+    border-radius: 6px;
+    padding: 11px 22px;
+    background: linear-gradient(180deg, #ff9f1c, #e71d36);
+    color: #fff;
+    text-shadow: 2px 2px 0 #000;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #000;
+  }
+  .go:active {
+    transform: translateY(3px);
+    border-bottom-width: 2px;
+  }
+  .go.alt {
+    background: #240b44;
+    border-color: #ffd166;
+    color: #ffd166;
+    font-size: 9px;
+    padding: 9px 16px;
+  }
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body oncontextmenu="return false">
+<div id="st">
+  <canvas id="cv" width="800" height="400"></canvas>
+  <button id="sndBtn" title="Toggle Arcade Audio">SFX: ON</button>
+
+  <!-- Left Movement Controls -->
+  <button class="b" style="left:12px" data-k="l">◀<small>LEFT</small></button>
+  <button class="b" style="left:84px" data-k="r">▶<small>RIGHT</small></button>
+  <button class="b" style="left:162px" data-k="u">▲<small>JUMP</small></button>
+
+  <!-- Right Arcade Action Controls -->
+  <button class="b super-btn" id="btnSuper" style="left:572px" data-k="s">★<small>SUPER</small></button>
+  <button class="b" style="left:646px" data-k="k">KICK<small>[K]</small></button>
+  <button class="b" style="left:720px" data-k="p">PUNCH<small>[J]</small></button>
+
+  <div id="ov"></div>
+</div>
+
+<script>
+(function() {
+  const W = 800, H = 400, GY = 308;
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const ov = document.getElementById('ov');
+  const st = document.getElementById('st');
+  const btnSuper = document.getElementById('btnSuper');
+  const sndBtn = document.getElementById('sndBtn');
+
+  // =========================================================================
+  // 1. FIGHTER ROSTER (4 PLAYABLE INDIAN CREATORS + 4 BOSS STAGES)
+  // =========================================================================
+  const FIGHTERS = [
+    // --- PLAYABLE CHARACTERS (0..3) ---
+    {
+      id: 'carry',
+      name: 'CARRYMINATI',
+      role: 'ROAST KING',
+      shirt: '#d90429',
+      shirtDark: '#8d0801',
+      accent: '#111111',
+      pants: '#1d1e2c',
+      pantsDark: '#0f101a',
+      shoes: '#ef233c',
+      gloves: '#111111',
+      hair: '#1a1110',
+      skin: '#e0ac69',
+      skinDark: '#b88246',
+      headgear: 'carry',
+      superName: 'YALGAAR ROAST',
+      superColor: '#ff5400',
+      superCore: '#fff3b0',
+      projType: 'roast_mic',
+      projSpeed: 420,
+      projSize: 16,
+      superDmg: 22,
+      catchphrase: 'TOH KAISE HAIN!',
+      stats: { spd: 86, pwr: 92, sup: 96 },
+      hp: 115,
+      scale: 1.0
+    },
+    {
+      id: 'mythpat',
+      name: 'MYTHPAT',
+      role: 'MIMIC MASTER',
+      shirt: '#0077b6',
+      shirtDark: '#023e8a',
+      accent: '#00f5d4',
+      pants: '#2b2d42',
+      pantsDark: '#1a1b29',
+      shoes: '#00f5d4',
+      gloves: '#00b4d8',
+      hair: '#1b1b1b',
+      skin: '#e5b173',
+      skinDark: '#be884c',
+      headgear: 'mythpat',
+      superName: 'MIMIC BLAST',
+      superColor: '#00f5d4',
+      superCore: '#ffffff',
+      projType: 'pixel_block',
+      projSpeed: 455,
+      projSize: 16,
+      superDmg: 20,
+      catchphrase: 'OP BOLTE!',
+      stats: { spd: 95, pwr: 84, sup: 91 },
+      hp: 115,
+      scale: 1.0
+    },
+    {
+      id: 'triggered',
+      name: 'TRIGGERED INSAAN',
+      role: 'MEME LORD',
+      shirt: '#7209b7',
+      shirtDark: '#480ca8',
+      accent: '#ffb703',
+      pants: '#22223b',
+      pantsDark: '#121224',
+      shoes: '#ffb703',
+      gloves: '#f72585',
+      hair: '#1c1917',
+      skin: '#e6b87d',
+      skinDark: '#bf8c52',
+      headgear: 'triggered',
+      superName: 'STORYTIME SHOCK',
+      superColor: '#ffbe0b',
+      superCore: '#fb5607',
+      projType: 'meme_wave',
+      projSpeed: 405,
+      projSize: 17,
+      superDmg: 21,
+      catchphrase: 'YE KYA HO GAYA!',
+      stats: { spd: 89, pwr: 87, sup: 93 },
+      hp: 115,
+      scale: 1.0
+    },
+    {
+      id: 'techno',
+      name: 'TECHNO GAMERZ',
+      role: 'PRO GAMER',
+      shirt: '#1b4332',
+      shirtDark: '#081c15',
+      accent: '#38b000',
+      pants: '#111827',
+      pantsDark: '#030712',
+      shoes: '#70e000',
+      gloves: '#38b000',
+      hair: '#141414',
+      skin: '#dfa868',
+      skinDark: '#b57e42',
+      headgear: 'techno',
+      superName: 'GTA NITRO BEAM',
+      superColor: '#70e000',
+      superCore: '#ffffff',
+      projType: 'nitro_bolt',
+      projSpeed: 510,
+      projSize: 15,
+      superDmg: 21,
+      catchphrase: 'GG EASY!',
+      stats: { spd: 93, pwr: 89, sup: 91 },
+      hp: 115,
+      scale: 1.0
+    },
+
+    // --- 4 BOSS STAGES (4..7) ---
+    {
+      id: 'speed',
+      name: 'ISHOWSPEED',
+      role: 'STAGE 1 BOSS',
+      shirt: '#e63946',
+      shirtDark: '#9d0208',
+      accent: '#111111',
+      pants: '#111111',
+      pantsDark: '#050505',
+      shoes: '#e63946',
+      gloves: '#ffffff',
+      hair: '#120d0a',
+      skin: '#7f4f24',
+      skinDark: '#583101',
+      headgear: 'speed',
+      jerseyNum: '7',
+      superName: 'SPEED BARK WAVE',
+      superColor: '#ff002b',
+      superCore: '#ffd166',
+      projType: 'bark_wave',
+      projSpeed: 470,
+      projSize: 16,
+      superDmg: 19,
+      catchphrase: 'BARK! SUWIII!',
+      hp: 125,
+      scale: 1.03
+    },
+    {
+      id: 'mrbeast',
+      name: 'MRBEAST',
+      role: 'STAGE 2 BOSS',
+      shirt: '#0096c7',
+      shirtDark: '#005f73',
+      accent: '#ff4d6d',
+      pants: '#1d3557',
+      pantsDark: '#0d1b2a',
+      shoes: '#ff4d6d',
+      gloves: '#00f5d4',
+      hair: '#7f4f24',
+      skin: '#f1c27d',
+      skinDark: '#c99450',
+      headgear: 'mrbeast',
+      superName: 'BEAST CASH CANNON',
+      superColor: '#2ec4b6',
+      superCore: '#ffd60a',
+      projType: 'cash_stack',
+      projSpeed: 430,
+      projSize: 18,
+      superDmg: 21,
+      catchphrase: '$1,000,000!',
+      hp: 145,
+      scale: 1.06
+    },
+    {
+      id: 'messi',
+      name: 'LIONEL MESSI',
+      role: 'STAGE 3 BOSS',
+      shirt: '#48cae4',
+      shirtDark: '#0096c7',
+      accent: '#ffffff',
+      pants: '#111827',
+      pantsDark: '#030712',
+      shoes: '#ffd166',
+      gloves: '#48cae4',
+      hair: '#3d2314',
+      skin: '#eab676',
+      skinDark: '#c28c4e',
+      headgear: 'messi',
+      jerseyNum: '10',
+      superName: 'GOAT CURVE SHOT',
+      superColor: '#ffd166',
+      superCore: '#00b4d8',
+      projType: 'golden_ball',
+      projSpeed: 545,
+      projSize: 15,
+      superDmg: 23,
+      catchphrase: 'GOLAZO #10!',
+      hp: 165,
+      scale: 1.02
+    },
+    {
+      id: 'ronaldo',
+      name: 'CRISTIANO RONALDO',
+      role: 'FINAL BOSS',
+      shirt: '#f8f9fa',
+      shirtDark: '#ced4da',
+      accent: '#ffd166',
+      pants: '#f8f9fa',
+      pantsDark: '#adb5bd',
+      shoes: '#ff5400',
+      gloves: '#ffd166',
+      hair: '#1a1110',
+      skin: '#d49a6a',
+      skinDark: '#a87044',
+      headgear: 'ronaldo',
+      jerseyNum: '7',
+      superName: 'SIUUU METEOR',
+      superColor: '#ff9e00',
+      superCore: '#ffffff',
+      projType: 'siuu_meteor',
+      projSpeed: 605,
+      projSize: 19,
+      superDmg: 26,
+      catchphrase: 'SIUUUUUUU!',
+      hp: 195,
+      scale: 1.1
+    }
+  ];
+
+  const ATTACKS = {
+    p: { dur: 0.28, hitStart: 0.07, hitEnd: 0.19, reach: 66, dmg: 8, word: 'POW!' },
+    k: { dur: 0.44, hitStart: 0.11, hitEnd: 0.30, reach: 88, dmg: 13, word: 'FLYING KICK!' },
+    s: { dur: 0.45 }
+  };
+
+  // =========================================================================
+  // 2. INPUT & RESPONSIVE VIEWPORT SCALING
+  // =========================================================================
+  const K = { l: 0, r: 0, u: 0, p: 0, k: 0, s: 0 };
+  const KEY_MAP = {
+    a: 'l', arrowleft: 'l',
+    d: 'r', arrowright: 'r',
+    w: 'u', arrowup: 'u', ' ': 'u',
+    j: 'p', z: 'p',
+    k: 'k', x: 'k',
+    l: 's', c: 's'
+  };
+
+  addEventListener('keydown', e => {
+    const m = KEY_MAP[e.key.toLowerCase()];
+    if (m) {
+      K[m] = 1;
+      e.preventDefault();
+    }
+  });
+  addEventListener('keyup', e => {
+    const m = KEY_MAP[e.key.toLowerCase()];
+    if (m) K[m] = 0;
+  });
+
+  document.querySelectorAll('[data-k]').forEach(b => {
+    const k = b.dataset.k;
+    b.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      K[k] = 1;
+      b.classList.add('on');
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev =>
+      b.addEventListener(ev, () => {
+        K[k] = 0;
+        b.classList.remove('on');
+      })
+    );
+  });
+
+  function fit() {
+    const vw = innerWidth, vh = innerHeight;
+    let s, l, tp;
+    if (vh > vw) {
+      s = Math.min(vh / W, vw / H);
+      l = (vw - H * s) / 2 + H * s;
+      tp = (vh - W * s) / 2;
+      st.style.transform = `translate(${l}px,${tp}px) rotate(90deg) scale(${s})`;
+    } else {
+      s = Math.min(vw / W, vh / H);
+      l = (vw - W * s) / 2;
+      tp = (vh - H * s) / 2;
+      st.style.transform = `translate(${l}px,${tp}px) scale(${s})`;
+    }
+  }
+  addEventListener('resize', fit);
+  addEventListener('orientationchange', fit);
+  fit();
+
+  // =========================================================================
+  // 3. 16-BIT RETRO ARCADE AUDIO SYNTHESIZER
+  // =========================================================================
+  let ac = null, muted = false;
+  sndBtn.onclick = () => {
+    muted = !muted;
+    sndBtn.textContent = muted ? 'SFX: OFF' : 'SFX: ON';
+  };
+
+  function beep(freq, dur, type, vol = 0.05, slideTo = null) {
+    if (muted) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(freq, ac.currentTime);
+      if (slideTo) {
+        o.frequency.exponentialRampToValueAtTime(slideTo, ac.currentTime + dur);
+      }
+      g.gain.setValueAtTime(vol, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+      o.connect(g);
+      g.connect(ac.destination);
+      o.start();
+      o.stop(ac.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function playFanfare(type) {
+    if (type === 'start') {
+      beep(330, 0.09, 'square', 0.05);
+      setTimeout(() => beep(440, 0.09, 'square', 0.05), 90);
+      setTimeout(() => beep(660, 0.18, 'square', 0.06), 180);
+    } else if (type === 'ko') {
+      beep(240, 0.15, 'sawtooth', 0.08, 70);
+      setTimeout(() => beep(140, 0.35, 'square', 0.08, 45), 140);
+    } else if (type === 'win') {
+      [523, 659, 784, 1046].forEach((n, idx) =>
+        setTimeout(() => beep(n, 0.14, 'square', 0.05), idx * 110)
+      );
+    }
+  }
+
+  // =========================================================================
+  // 4. 90s SUNSET SHOWDOWN PIXEL-ART STAGE GENERATOR
+  // =========================================================================
+  const STAGE_THEMES = [
+    { sky: ['#1d0942', '#6a1b78', '#d9385a', '#ff7b39', '#ffd166'], sunTop: '#fff3b0', sunBot: '#ff5400', city: '#16072b' },
+    { sky: ['#140530', '#58126a', '#c9184a', '#ff4d6d', '#ff9e00'], sunTop: '#ffd166', sunBot: '#e63946', city: '#100422' },
+    { sky: ['#0d0829', '#3c1361', '#9d0208', '#e85d04', '#faa307'], sunTop: '#ffffff', sunBot: '#f48c06', city: '#09051c' },
+    { sky: ['#090214', '#370617', '#9d0208', '#dc2f02', '#ffba08'], sunTop: '#ffea00', sunBot: '#d00000', city: '#07010f' }
+  ];
+
+  const bgCanvas = document.createElement('canvas');
+  bgCanvas.width = W;
+  bgCanvas.height = H;
+
+  function buildStageBackground(stageIdx) {
+    const theme = STAGE_THEMES[Math.min(3, stageIdx)];
+    const c = bgCanvas.getContext('2d');
+    c.imageSmoothingEnabled = false;
+
+    // 1. Dithered 16-bit Sunset Sky Bands
+    const bands = 18;
+    const bandH = Math.ceil(GY / bands);
+    for (let i = 0; i < bands; i++) {
+      const ratio = i / (bands - 1);
+      const colIdx = Math.min(theme.sky.length - 1, Math.floor(ratio * theme.sky.length));
+      c.fillStyle = theme.sky[colIdx];
+      c.fillRect(0, i * bandH, W, bandH);
+
+      if (colIdx < theme.sky.length - 1) {
+        c.fillStyle = theme.sky[colIdx + 1];
+        for (let x = 0; x < W; x += 4) {
+          c.fillRect(x, i * bandH + bandH - 2, 2, 2);
+          c.fillRect(x + 2, i * bandH + bandH - 4, 2, 2);
+        }
+      }
+    }
+
+    // 2. Striped 90s Sunset Sun on Horizon
+    const sunX = 400, sunY = 175, sunR = 88;
+    const sunGrad = c.createLinearGradient(0, sunY - sunR, 0, sunY + sunR);
+    sunGrad.addColorStop(0, theme.sunTop);
+    sunGrad.addColorStop(1, theme.sunBot);
+    c.fillStyle = sunGrad;
+    c.beginPath();
+    c.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+    c.fill();
+
+    for (let sy = sunY + 6; sy < sunY + sunR; sy += 9) {
+      const cutH = Math.floor((sy - sunY) / 18) + 2;
+      c.fillStyle = theme.sky[3];
+      c.fillRect(sunX - sunR, sy, sunR * 2, cutH);
+    }
+
+    // 3. Mumbai / Metro Skyline Silhouettes + Lit Pixel Windows
+    const buildings = [
+      { x: 0, w: 68, h: 135 }, { x: 64, w: 54, h: 175 }, { x: 114, w: 72, h: 120 },
+      { x: 182, w: 48, h: 195 }, { x: 226, w: 80, h: 145 }, { x: 302, w: 52, h: 110 },
+      { x: 452, w: 58, h: 115 }, { x: 506, w: 74, h: 165 }, { x: 576, w: 52, h: 190 },
+      { x: 624, w: 78, h: 135 }, { x: 698, w: 54, h: 170 }, { x: 748, w: 60, h: 140 }
+    ];
+    buildings.forEach((b, idx) => {
+      const by = GY - b.h;
+      c.fillStyle = theme.city;
+      c.fillRect(b.x, by, b.w, b.h);
+      c.fillStyle = 'rgba(255, 183, 3, 0.3)';
+      if (b.
